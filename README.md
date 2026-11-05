@@ -35,21 +35,22 @@
 **Что делает:** Создает и запускает новый контейнер из образа.
 
 **Синтаксис:**
+
 ```bash
 docker run [OPTIONS] IMAGE [COMMAND] [ARG...]
 ```
 
 **Основные опции:**
 
-| Опция | Что делает | Пример |
-|-------|-----------|--------|
-| `-d` | Запуск в фоновом режиме (detached) | `docker run -d nginx` |
-| `-it` | Интерактивный режим с терминалом | `docker run -it ubuntu bash` |
-| `--name` | Задать имя контейнеру | `docker run --name web nginx` |
-| `-p` | Проброс порта (host:container) | `docker run -p 8080:80 nginx` |
-| `-v` | Монтирование volume | `docker run -v /data:/app/data nginx` |
-| `-e` | Установить переменную окружения | `docker run -e DEBUG=true app` |
-| `--rm` | Автоудаление контейнера после остановки | `docker run --rm ubuntu echo hi` |
+| Опция    | Что делает                              | Пример                                |
+| -------- | --------------------------------------- | ------------------------------------- |
+| `-d`     | Запуск в фоновом режиме (detached)      | `docker run -d nginx`                 |
+| `-it`    | Интерактивный режим с терминалом        | `docker run -it ubuntu bash`          |
+| `--name` | Задать имя контейнеру                   | `docker run --name web nginx`         |
+| `-p`     | Проброс порта (host:container)          | `docker run -p 8080:80 nginx`         |
+| `-v`     | Монтирование volume                     | `docker run -v /data:/app/data nginx` |
+| `-e`     | Установить переменную окружения         | `docker run -e DEBUG=true app`        |
+| `--rm`   | Автоудаление контейнера после остановки | `docker run --rm ubuntu echo hi`      |
 
 **Примеры:**
 
@@ -85,6 +86,7 @@ docker run --rm ubuntu echo "Hello Docker"
 ```
 
 **Когда использовать:**
+
 - `docker run` - когда нужно создать НОВЫЙ контейнер
 - Каждый `docker run` создает новый контейнер!
 
@@ -95,19 +97,20 @@ docker run --rm ubuntu echo "Hello Docker"
 **Что делает:** Показывает список контейнеров.
 
 **Синтаксис:**
+
 ```bash
 docker ps [OPTIONS]
 ```
 
 **Опции:**
 
-| Опция | Что делает |
-|-------|-----------|
-| *(без опций)* | Показать только запущенные контейнеры |
-| `-a` | Показать ВСЕ контейнеры (и остановленные) |
-| `-q` | Показать только ID контейнеров |
-| `--filter` | Фильтровать контейнеры |
-| `--format` | Форматировать вывод |
+| Опция         | Что делает                                |
+| ------------- | ----------------------------------------- |
+| _(без опций)_ | Показать только запущенные контейнеры     |
+| `-a`          | Показать ВСЕ контейнеры (и остановленные) |
+| `-q`          | Показать только ID контейнеров            |
+| `--filter`    | Фильтровать контейнеры                    |
+| `--format`    | Форматировать вывод                       |
 
 **Примеры:**
 
@@ -132,6 +135,7 @@ docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 ```
 
 **Что показывает вывод:**
+
 - **CONTAINER ID** - уникальный ID контейнера (первые 12 символов)
 - **IMAGE** - из какого образа создан
 - **COMMAND** - какая команда выполняется
@@ -147,6 +151,7 @@ docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 **Что делает:** Останавливает запущенный контейнер.
 
 **Как работает:**
+
 1. Отправляет сигнал SIGTERM (мягкая остановка)
 2. Ждет 10 секунд
 3. Если не остановился - отправляет SIGKILL (жесткая остановка)
@@ -169,6 +174,7 @@ docker stop $(docker ps -q)
 ```
 
 **Когда использовать:**
+
 - Для корректной остановки контейнера
 - Данные в volumes сохраняются
 - Контейнер можно запустить снова через `docker start`
@@ -180,6 +186,7 @@ docker stop $(docker ps -q)
 **Что делает:** Запускает остановленный контейнер.
 
 **Отличие от `docker run`:**
+
 - `docker run` - создает НОВЫЙ контейнер
 - `docker start` - запускает СУЩЕСТВУЮЩИЙ контейнер
 
@@ -203,19 +210,20 @@ docker start -ai my-ubuntu
 **Что делает:** Выполняет команду ВНУТРИ запущенного контейнера.
 
 **Синтаксис:**
+
 ```bash
 docker exec [OPTIONS] CONTAINER COMMAND [ARG...]
 ```
 
 **Опции:**
 
-| Опция | Что делает |
-|-------|-----------|
-| `-it` | Интерактивный режим |
-| `-d` | Выполнить в фоне |
-| `-u` | От имени какого пользователя |
-| `-e` | Установить переменную окружения |
-| `-w` | Рабочая директория |
+| Опция | Что делает                      |
+| ----- | ------------------------------- |
+| `-it` | Интерактивный режим             |
+| `-d`  | Выполнить в фоне                |
+| `-u`  | От имени какого пользователя    |
+| `-e`  | Установить переменную окружения |
+| `-w`  | Рабочая директория              |
 
 **Примеры:**
 
@@ -240,6 +248,7 @@ docker exec -it -e DEBUG=true my-app bash
 ```
 
 **Когда использовать:**
+
 - Для отладки запущенного контейнера
 - Для выполнения команд внутри контейнера
 - Контейнер ДОЛЖЕН быть запущен!
@@ -252,13 +261,13 @@ docker exec -it -e DEBUG=true my-app bash
 
 **Опции:**
 
-| Опция | Что делает |
-|-------|-----------|
-| `-f` | Follow - следить в реальном времени |
-| `--tail N` | Показать последние N строк |
-| `--since` | Логи с определенного времени |
-| `--until` | Логи до определенного времени |
-| `-t` | Показать timestamp |
+| Опция      | Что делает                          |
+| ---------- | ----------------------------------- |
+| `-f`       | Follow - следить в реальном времени |
+| `--tail N` | Показать последние N строк          |
+| `--since`  | Логи с определенного времени        |
+| `--until`  | Логи до определенного времени       |
+| `-t`       | Показать timestamp                  |
 
 **Примеры:**
 
@@ -284,6 +293,7 @@ docker logs --since 2024-10-17T10:00:00 my-nginx
 ```
 
 **Когда использовать:**
+
 - Для отладки проблем
 - Для мониторинга работы приложения
 - Работает даже если контейнер остановлен!
@@ -357,6 +367,7 @@ docker pull gcr.io/google-containers/busybox
 ```
 
 **Когда использовать:**
+
 - Чтобы загрузить образ до запуска контейнера
 - `docker run` автоматически делает `pull`, если образа нет локально
 
@@ -367,19 +378,20 @@ docker pull gcr.io/google-containers/busybox
 **Что делает:** Собирает образ из Dockerfile.
 
 **Синтаксис:**
+
 ```bash
 docker build [OPTIONS] PATH
 ```
 
 **Опции:**
 
-| Опция | Что делает |
-|-------|-----------|
-| `-t` | Задать имя и тег образу |
-| `-f` | Указать другой Dockerfile |
-| `--no-cache` | Не использовать кэш |
-| `--build-arg` | Передать аргументы сборки |
-| `--target` | Собрать конкретный stage (multi-stage) |
+| Опция         | Что делает                             |
+| ------------- | -------------------------------------- |
+| `-t`          | Задать имя и тег образу                |
+| `-f`          | Указать другой Dockerfile              |
+| `--no-cache`  | Не использовать кэш                    |
+| `--build-arg` | Передать аргументы сборки              |
+| `--target`    | Собрать конкретный stage (multi-stage) |
 
 **Примеры:**
 
@@ -404,6 +416,7 @@ docker build --build-arg VERSION=1.0 -t myapp .
 **Что делает:** Присоединяется к STDIN/STDOUT/STDERR контейнера.
 
 **Отличие от `docker exec`:**
+
 - `attach` - подключается к главному процессу контейнера
 - `exec` - запускает НОВЫЙ процесс в контейнере
 
@@ -418,6 +431,7 @@ docker attach my-container
 ```
 
 **Когда использовать:**
+
 - Для просмотра вывода приложения
 - Редко используется, обычно используют `docker logs` или `docker exec`
 
@@ -493,6 +507,7 @@ docker rmi nginx:alpine
 ```
 
 **Вопросы для самопроверки:**
+
 1. Чем отличается `docker run` от `docker start`?
 2. Что показывает `docker ps` без опций?
 3. Как выполнить команду внутри контейнера?
@@ -510,11 +525,13 @@ docker rmi nginx:alpine
 **Что делает:** Указывает базовый образ для сборки.
 
 **Синтаксис:**
+
 ```dockerfile
 FROM image:tag
 ```
 
 **Примеры:**
+
 ```dockerfile
 # Python 3.11 (полная версия ~900MB)
 FROM python:3.11
@@ -536,6 +553,7 @@ FROM nginx:alpine
 ```
 
 **Когда использовать какой образ:**
+
 - `latest` - ❌ не используйте! (версия может измениться)
 - `alpine` - ✅ минимальный размер (но могут быть проблемы совместимости)
 - `slim` - ✅ баланс размера и совместимости
@@ -548,11 +566,13 @@ FROM nginx:alpine
 **Что делает:** Устанавливает рабочую директорию. Если не существует - создает.
 
 **Синтаксис:**
+
 ```dockerfile
 WORKDIR /path/to/directory
 ```
 
 **Пример:**
+
 ```dockerfile
 FROM python:3.11-slim
 
@@ -565,6 +585,7 @@ RUN ls -la              # Показывает содержимое /app
 ```
 
 **Зачем нужно:**
+
 - Избежать беспорядка в корневой директории
 - Упрощает команды (не нужно писать полные пути)
 - Можно использовать несколько раз в Dockerfile
@@ -576,11 +597,13 @@ RUN ls -la              # Показывает содержимое /app
 **Что делает:** Копирует файлы с хоста в образ.
 
 **Синтаксис:**
+
 ```dockerfile
 COPY <source> <destination>
 ```
 
 **Примеры:**
+
 ```dockerfile
 # Скопировать один файл
 COPY app.py /app/app.py
@@ -599,6 +622,7 @@ COPY app.py requirements.txt /app/
 ```
 
 **Важно:**
+
 - Source - относительно директории сборки (где Dockerfile)
 - Destination - внутри образа
 
@@ -611,16 +635,19 @@ COPY app.py requirements.txt /app/
 **Два формата:**
 
 1. **Shell форма:**
+
 ```dockerfile
 RUN command param1 param2
 ```
 
 2. **Exec форма:**
+
 ```dockerfile
 RUN ["executable", "param1", "param2"]
 ```
 
 **Примеры:**
+
 ```dockerfile
 # Установка пакетов
 RUN apt-get update && apt-get install -y curl
@@ -639,6 +666,7 @@ RUN apt-get update && \
 ```
 
 **Важно:**
+
 - Каждый `RUN` создает новый слой в образе
 - Лучше объединять команды через `&&` для уменьшения слоев
 
@@ -651,21 +679,25 @@ RUN apt-get update && \
 **Три формата:**
 
 1. **Exec форма (рекомендуемая):**
+
 ```dockerfile
 CMD ["executable", "param1", "param2"]
 ```
 
 2. **Shell форма:**
+
 ```dockerfile
 CMD command param1 param2
 ```
 
 3. **Параметры для ENTRYPOINT:**
+
 ```dockerfile
 CMD ["param1", "param2"]
 ```
 
 **Примеры:**
+
 ```dockerfile
 # Exec форма
 CMD ["python", "app.py"]
@@ -678,6 +710,7 @@ CMD echo "Hello Docker"
 ```
 
 **Важно:**
+
 - Можно переопределить при `docker run`
 - Только один `CMD` в Dockerfile (если несколько - работает последний)
 
@@ -690,16 +723,19 @@ CMD echo "Hello Docker"
 **Два формата:**
 
 1. **Exec форма (рекомендуемая):**
+
 ```dockerfile
 ENTRYPOINT ["executable", "param1"]
 ```
 
 2. **Shell форма:**
+
 ```dockerfile
 ENTRYPOINT command param1
 ```
 
 **Примеры:**
+
 ```dockerfile
 # Python приложение
 ENTRYPOINT ["python"]
@@ -720,11 +756,13 @@ ENTRYPOINT ["/docker-entrypoint.sh"]
 **Что делает:** Документирует, какой порт использует приложение.
 
 **Синтаксис:**
+
 ```dockerfile
 EXPOSE port [port/protocol...]
 ```
 
 **Примеры:**
+
 ```dockerfile
 # Один порт
 EXPOSE 8000
@@ -738,6 +776,7 @@ EXPOSE 53/tcp
 ```
 
 **Важно:**
+
 - Это только ДОКУМЕНТАЦИЯ!
 - Порт все равно нужно пробрасывать через `-p` при `docker run`
 
@@ -748,12 +787,14 @@ EXPOSE 53/tcp
 **Что делает:** Устанавливает переменные окружения.
 
 **Синтаксис:**
+
 ```dockerfile
 ENV key=value
 ENV key1=value1 key2=value2
 ```
 
 **Примеры:**
+
 ```dockerfile
 # Одна переменная
 ENV APP_VERSION=1.0.0
@@ -765,6 +806,7 @@ ENV DEBUG=false \
 ```
 
 **Использование:**
+
 ```dockerfile
 ENV APP_HOME=/app
 WORKDIR $APP_HOME
@@ -777,12 +819,14 @@ WORKDIR $APP_HOME
 Создайте Python приложение:
 
 **app.py:**
+
 ```python
 print("Hello from Docker!")
 print("My first containerized app")
 ```
 
 **Dockerfile:**
+
 ```dockerfile
 # Базовый образ Python 3.11 slim
 FROM python:3.11-slim
@@ -798,6 +842,7 @@ CMD ["python", "app.py"]
 ```
 
 **Сборка и запуск:**
+
 ```bash
 # Собрать образ
 docker build -t my-first-app .
@@ -815,6 +860,7 @@ docker run my-first-app
 ### Практическое задание 2.2: Веб-приложение
 
 **app.py:**
+
 ```python
 from flask import Flask
 
@@ -834,11 +880,13 @@ if __name__ == '__main__':
 ```
 
 **requirements.txt:**
+
 ```
 Flask==3.0.0
 ```
 
 **Dockerfile:**
+
 ```dockerfile
 FROM python:3.11-slim
 
@@ -861,6 +909,7 @@ CMD ["python", "app.py"]
 ```
 
 **Сборка и запуск:**
+
 ```bash
 docker build -t flask-app .
 docker run -d -p 5000:5000 --name myapp flask-app
@@ -889,12 +938,14 @@ docker rm myapp
 ### Вариант 1: Только CMD
 
 **Dockerfile:**
+
 ```dockerfile
 FROM alpine:3.18
 CMD ["echo", "Hello from CMD"]
 ```
 
 **Использование:**
+
 ```bash
 # Выполнит команду по умолчанию
 docker run test-cmd
@@ -912,12 +963,14 @@ docker run test-cmd echo "Goodbye"
 ### Вариант 2: Только ENTRYPOINT
 
 **Dockerfile:**
+
 ```dockerfile
 FROM alpine:3.18
 ENTRYPOINT ["echo"]
 ```
 
 **Использование:**
+
 ```bash
 # Ошибка! Нет аргументов для echo
 docker run test-entrypoint
@@ -939,6 +992,7 @@ docker run test-entrypoint "Line 1" "Line 2"
 ### Вариант 3: ENTRYPOINT + CMD (комбинация)
 
 **Dockerfile:**
+
 ```dockerfile
 FROM alpine:3.18
 ENTRYPOINT ["echo"]
@@ -946,6 +1000,7 @@ CMD ["Hello from Docker!"]
 ```
 
 **Использование:**
+
 ```bash
 # Выполнит: echo "Hello from Docker!"
 docker run test-both
@@ -964,6 +1019,7 @@ docker run test-both "Custom message"
 ### Практический пример: Утилита grep
 
 **Dockerfile:**
+
 ```dockerfile
 FROM alpine:3.18
 
@@ -977,6 +1033,7 @@ CMD ["apple", "/data.txt"]
 ```
 
 **Использование:**
+
 ```bash
 # По умолчанию ищет "apple"
 docker run grep-util
@@ -1006,6 +1063,7 @@ docker run --entrypoint /bin/sh test-both
 ### Строковый vs JSON формат
 
 **Строковый формат** (Shell форма):
+
 ```dockerfile
 CMD python app.py
 ENTRYPOINT python app.py
@@ -1014,6 +1072,7 @@ ENTRYPOINT python app.py
 **Что происходит:** Команда выполняется через `/bin/sh -c`
 
 **JSON формат** (Exec форма) - РЕКОМЕНДУЕТСЯ:
+
 ```dockerfile
 CMD ["python", "app.py"]
 ENTRYPOINT ["python", "app.py"]
@@ -1023,15 +1082,16 @@ ENTRYPOINT ["python", "app.py"]
 
 **Различия:**
 
-| Аспект | Shell форма | Exec форма |
-|--------|-------------|-----------|
-| Синтаксис | `CMD python app.py` | `CMD ["python", "app.py"]` |
-| Shell переменные | ✅ Работают (`$HOME`) | ❌ Не работают |
-| Сигналы (SIGTERM) | ❌ Не доходят до приложения | ✅ Доходят напрямую |
-| PID 1 | `/bin/sh` | Ваше приложение |
-| Рекомендуется | Редко | ✅ Всегда |
+| Аспект            | Shell форма                 | Exec форма                 |
+| ----------------- | --------------------------- | -------------------------- |
+| Синтаксис         | `CMD python app.py`         | `CMD ["python", "app.py"]` |
+| Shell переменные  | ✅ Работают (`$HOME`)       | ❌ Не работают             |
+| Сигналы (SIGTERM) | ❌ Не доходят до приложения | ✅ Доходят напрямую        |
+| PID 1             | `/bin/sh`                   | Ваше приложение            |
+| Рекомендуется     | Редко                       | ✅ Всегда                  |
 
 **Пример с переменными:**
+
 ```dockerfile
 # Shell форма - переменные работают
 CMD echo "Home directory: $HOME"
@@ -1051,12 +1111,14 @@ CMD ["/bin/sh", "-c", "echo Home directory: $HOME"]
 Создайте три Dockerfile и протестируйте разницу:
 
 **Dockerfile.cmd:**
+
 ```dockerfile
 FROM alpine:3.18
 CMD ["echo", "Only CMD"]
 ```
 
 **Dockerfile.entrypoint:**
+
 ```dockerfile
 FROM alpine:3.18
 ENTRYPOINT ["echo"]
@@ -1064,6 +1126,7 @@ CMD ["Default message"]
 ```
 
 **Dockerfile.both:**
+
 ```dockerfile
 FROM alpine:3.18
 ENTRYPOINT ["echo", "Prefix:"]
@@ -1071,6 +1134,7 @@ CMD ["Default message"]
 ```
 
 **Тестирование:**
+
 ```bash
 # Собрать
 docker build -t test-cmd -f Dockerfile.cmd .
@@ -1089,6 +1153,7 @@ docker run test-both "New message"
 ```
 
 **Вопросы:**
+
 1. Что вывела каждая команда?
 2. Как изменился вывод с аргументами?
 3. Какой вариант для какой задачи подходит?
@@ -1099,25 +1164,26 @@ docker run test-both "New message"
 
 ### Когда использовать разные базовые образы
 
-| Язык | Базовый образ | Размер | Когда использовать |
-|------|---------------|--------|-------------------|
-| Python | `python:3.11` | ~900MB | Разработка, нужны все инструменты |
-| Python | `python:3.11-slim` | ~120MB | Production, веб-приложения |
-| Python | `python:3.11-alpine` | ~50MB | Минимальный размер |
-| Node.js | `node:18` | ~900MB | Разработка |
-| Node.js | `node:18-alpine` | ~170MB | Production |
-| Go | `golang:1.21` | ~800MB | Только для сборки |
-| Go | `alpine:3.18` | ~7MB | Runtime для Go бинарников |
-| Java | `openjdk:17` | ~470MB | Java приложения |
-| Nginx | `nginx:alpine` | ~40MB | Веб-сервер |
-| Ubuntu | `ubuntu:22.04` | ~80MB | Универсальный |
-| Alpine | `alpine:3.18` | ~7MB | Минимальная база |
+| Язык    | Базовый образ        | Размер | Когда использовать                |
+| ------- | -------------------- | ------ | --------------------------------- |
+| Python  | `python:3.11`        | ~900MB | Разработка, нужны все инструменты |
+| Python  | `python:3.11-slim`   | ~120MB | Production, веб-приложения        |
+| Python  | `python:3.11-alpine` | ~50MB  | Минимальный размер                |
+| Node.js | `node:18`            | ~900MB | Разработка                        |
+| Node.js | `node:18-alpine`     | ~170MB | Production                        |
+| Go      | `golang:1.21`        | ~800MB | Только для сборки                 |
+| Go      | `alpine:3.18`        | ~7MB   | Runtime для Go бинарников         |
+| Java    | `openjdk:17`         | ~470MB | Java приложения                   |
+| Nginx   | `nginx:alpine`       | ~40MB  | Веб-сервер                        |
+| Ubuntu  | `ubuntu:22.04`       | ~80MB  | Универсальный                     |
+| Alpine  | `alpine:3.18`        | ~7MB   | Минимальная база                  |
 
 ---
 
 ### Задание 4.1: Python приложение с зависимостями
 
 **app.py:**
+
 ```python
 from flask import Flask, jsonify
 import requests
@@ -1144,12 +1210,14 @@ if __name__ == '__main__':
 ```
 
 **requirements.txt:**
+
 ```
 Flask==3.0.0
 requests==2.31.0
 ```
 
 **Dockerfile:**
+
 ```dockerfile
 # Используем slim образ
 FROM python:3.11-slim
@@ -1181,6 +1249,7 @@ CMD ["python", "app.py"]
 3. Сборка образа происходит БЫСТРЕЕ!
 
 **Запуск:**
+
 ```bash
 docker build -t flask-with-deps .
 docker run -d -p 5000:5000 flask-with-deps
@@ -1194,33 +1263,35 @@ curl http://localhost:5000/external
 ### Задание 4.2: Node.js приложение
 
 **server.js:**
+
 ```javascript
-const express = require('express');
+const express = require("express");
 const app = express();
 const port = 3000;
 
-app.get('/', (req, res) => {
+app.get("/", (req, res) => {
   res.json({
-    message: 'Node.js in Docker!',
+    message: "Node.js in Docker!",
     version: process.version,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 });
 
-app.get('/info', (req, res) => {
+app.get("/info", (req, res) => {
   res.json({
     uptime: process.uptime(),
     memory: process.memoryUsage(),
-    pid: process.pid
+    pid: process.pid,
   });
 });
 
-app.listen(port, '0.0.0.0', () => {
+app.listen(port, "0.0.0.0", () => {
   console.log(`Server running on port ${port}`);
 });
 ```
 
 **package.json:**
+
 ```json
 {
   "name": "docker-node-app",
@@ -1236,6 +1307,7 @@ app.listen(port, '0.0.0.0', () => {
 ```
 
 **Dockerfile:**
+
 ```dockerfile
 FROM node:18-alpine
 
@@ -1256,11 +1328,13 @@ CMD ["node", "server.js"]
 ```
 
 **Почему `npm ci` а не `npm install`?**
+
 - `npm ci` - быстрее, для production
 - `npm ci` - использует package-lock.json точно
 - `npm install` - для разработки
 
 **Запуск:**
+
 ```bash
 docker build -t node-app .
 docker run -d -p 3000:3000 node-app
@@ -1276,6 +1350,7 @@ curl http://localhost:3000/info
 Создайте три варианта Python образа:
 
 **Dockerfile.full:**
+
 ```dockerfile
 FROM python:3.11
 WORKDIR /app
@@ -1286,6 +1361,7 @@ CMD ["python", "app.py"]
 ```
 
 **Dockerfile.slim:**
+
 ```dockerfile
 FROM python:3.11-slim
 WORKDIR /app
@@ -1296,6 +1372,7 @@ CMD ["python", "app.py"]
 ```
 
 **Dockerfile.alpine:**
+
 ```dockerfile
 FROM python:3.11-alpine
 WORKDIR /app
@@ -1309,6 +1386,7 @@ CMD ["python", "app.py"]
 ```
 
 **Сборка и сравнение:**
+
 ```bash
 docker build -t app:full -f Dockerfile.full .
 docker build -t app:slim -f Dockerfile.slim .
@@ -1324,6 +1402,7 @@ docker images | grep app:
 ```
 
 **Выводы:**
+
 - `full` - для разработки, все инструменты включены
 - `slim` - ✅ лучший выбор для production
 - `alpine` - минимальный размер, но могут быть проблемы с зависимостями
@@ -1335,6 +1414,7 @@ docker images | grep app:
 Создайте простой статический веб-сайт и упакуйте его в Docker образ с Nginx.
 
 **Структура проекта:**
+
 ```
 my-website/
 ├── Dockerfile
@@ -1344,112 +1424,116 @@ my-website/
 ```
 
 **index.html:**
+
 ```html
 <!DOCTYPE html>
 <html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Docker Website</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
     <div class="container">
-        <h1>Привет из Docker! 🐳</h1>
-        <p>Это статический сайт, запущенный в Nginx контейнере</p>
-        <button id="clickBtn">Нажми меня!</button>
-        <p id="counter">Нажатий: 0</p>
+      <h1>Привет из Docker! 🐳</h1>
+      <p>Это статический сайт, запущенный в Nginx контейнере</p>
+      <button id="clickBtn">Нажми меня!</button>
+      <p id="counter">Нажатий: 0</p>
     </div>
     <script src="app.js"></script>
-</body>
+  </body>
 </html>
 ```
 
 **styles.css:**
+
 ```css
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .container {
-    background: white;
-    padding: 3rem;
-    border-radius: 15px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-    text-align: center;
-    max-width: 500px;
+  background: white;
+  padding: 3rem;
+  border-radius: 15px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  max-width: 500px;
 }
 
 h1 {
-    color: #333;
-    margin-bottom: 1rem;
-    font-size: 2.5rem;
+  color: #333;
+  margin-bottom: 1rem;
+  font-size: 2.5rem;
 }
 
 p {
-    color: #666;
-    margin-bottom: 1.5rem;
-    font-size: 1.2rem;
+  color: #666;
+  margin-bottom: 1.5rem;
+  font-size: 1.2rem;
 }
 
 button {
-    background: #667eea;
-    color: white;
-    border: none;
-    padding: 15px 40px;
-    font-size: 1.1rem;
-    border-radius: 50px;
-    cursor: pointer;
-    transition: all 0.3s ease;
+  background: #667eea;
+  color: white;
+  border: none;
+  padding: 15px 40px;
+  font-size: 1.1rem;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
 button:hover {
-    background: #764ba2;
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  background: #764ba2;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
 }
 
 #counter {
-    margin-top: 1.5rem;
-    font-size: 1.5rem;
-    font-weight: bold;
-    color: #667eea;
+  margin-top: 1.5rem;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #667eea;
 }
 ```
 
 **app.js:**
+
 ```javascript
 let count = 0;
-const btn = document.getElementById('clickBtn');
-const counter = document.getElementById('counter');
+const btn = document.getElementById("clickBtn");
+const counter = document.getElementById("counter");
 
-btn.addEventListener('click', () => {
-    count++;
-    counter.textContent = `Нажатий: ${count}`;
-    
-    // Небольшая анимация
-    counter.style.transform = 'scale(1.2)';
-    setTimeout(() => {
-        counter.style.transform = 'scale(1)';
-    }, 200);
+btn.addEventListener("click", () => {
+  count++;
+  counter.textContent = `Нажатий: ${count}`;
+
+  // Небольшая анимация
+  counter.style.transform = "scale(1.2)";
+  setTimeout(() => {
+    counter.style.transform = "scale(1)";
+  }, 200);
 });
 
 // Добавим transition для плавности
-counter.style.transition = 'transform 0.2s ease';
+counter.style.transition = "transform 0.2s ease";
 ```
 
 **Dockerfile:**
+
 ```dockerfile
 # Используем официальный образ Nginx на Alpine
 FROM nginx:alpine
@@ -1489,6 +1573,7 @@ docker run -d -p 8080:80 --name website my-website:1.0
 ```
 
 **Проверка:**
+
 ```bash
 # Посмотреть логи
 docker logs website
@@ -1504,24 +1589,25 @@ docker rm website
 **Улучшенная версия с конфигурацией Nginx:**
 
 Создайте файл `nginx.conf`:
+
 ```nginx
 server {
     listen 80;
     server_name localhost;
-    
+
     root /usr/share/nginx/html;
     index index.html;
-    
+
     # Включить gzip сжатие
     gzip on;
     gzip_types text/css application/javascript text/html;
-    
+
     # Кэширование статики
     location ~* \.(css|js|jpg|jpeg|png|gif|ico)$ {
         expires 1y;
         add_header Cache-Control "public, immutable";
     }
-    
+
     # Основной location
     location / {
         try_files $uri $uri/ /index.html;
@@ -1530,6 +1616,7 @@ server {
 ```
 
 **Dockerfile с кастомной конфигурацией:**
+
 ```dockerfile
 FROM nginx:alpine
 
@@ -1548,6 +1635,7 @@ EXPOSE 80
 ```
 
 **Сборка:**
+
 ```bash
 docker build -t my-website:2.0 .
 docker run -d -p 8080:80 my-website:2.0
@@ -1558,6 +1646,7 @@ docker images my-website
 ```
 
 **Разработка с bind mount:**
+
 ```bash
 # Запустить с монтированием локальных файлов
 docker run -d \
@@ -1571,6 +1660,7 @@ docker run -d \
 ```
 
 **Преимущества этого подхода:**
+
 - ✅ Очень маленький размер образа (~40MB)
 - ✅ Nginx быстро отдает статику
 - ✅ Production-ready решение
@@ -1681,6 +1771,7 @@ docker stats --no-stream
 ```
 
 **Что показывает:**
+
 - CPU % - использование процессора
 - MEM USAGE / LIMIT - память
 - MEM % - процент от лимита
@@ -1694,6 +1785,7 @@ docker stats --no-stream
 **Проблема:** Контейнер сразу падает при запуске.
 
 **Шаг 1: Посмотреть логи**
+
 ```bash
 # Найти ID последнего контейнера
 docker ps -a
@@ -1703,6 +1795,7 @@ docker logs <container_id>
 ```
 
 **Шаг 2: Запустить с другой командой**
+
 ```bash
 # Переопределить CMD
 docker run -it my-image /bin/sh
@@ -1714,11 +1807,13 @@ python app.py  # Запустить вручную
 ```
 
 **Шаг 3: Переопределить ENTRYPOINT**
+
 ```bash
 docker run -it --entrypoint /bin/sh my-image
 ```
 
 **Шаг 4: Проверить, что файлы скопировались**
+
 ```bash
 docker run --rm my-image ls -la /app
 ```
@@ -1730,6 +1825,7 @@ docker run --rm my-image ls -la /app
 **Создайте проблемное приложение:**
 
 **app.py:**
+
 ```python
 import os
 
@@ -1741,6 +1837,7 @@ with open(config_file, 'r') as f:
 ```
 
 **Dockerfile:**
+
 ```dockerfile
 FROM python:3.11-slim
 WORKDIR /app
@@ -1749,12 +1846,14 @@ CMD ["python", "app.py"]
 ```
 
 **Задание:**
+
 1. Соберите образ
 2. Запустите контейнер
 3. Контейнер упадет - найдите причину
 4. Исправьте проблему
 
 **Отладка:**
+
 ```bash
 # Собрать
 docker build -t debug-app .
@@ -1786,6 +1885,7 @@ docker run -e CONFIG_FILE=/dev/null debug-app
 ### Что такое Docker Hub?
 
 Docker Hub - это реестр (registry) Docker образов:
+
 - Публичные образы (nginx, python, mysql)
 - Ваши собственные образы
 - Бесплатные и платные аккаунты
@@ -1817,6 +1917,7 @@ docker info | grep Username
 ```
 
 **Выход:**
+
 ```bash
 docker logout
 ```
@@ -1830,6 +1931,7 @@ docker logout
 Тег - это метка версии образа: `image:tag`
 
 **Примеры:**
+
 - `nginx:latest` - последняя версия
 - `nginx:1.25` - конкретная версия
 - `python:3.11-slim` - версия + вариант
@@ -1842,6 +1944,7 @@ username/repository:tag
 ```
 
 **Примеры:**
+
 - `johndoe/myapp:latest`
 - `johndoe/myapp:1.0.0`
 - `johndoe/myapp:dev`
@@ -1932,12 +2035,14 @@ docker run username/myapp:1.0.0
 **Создайте и опубликуйте образ:**
 
 **app.py:**
+
 ```python
 print("My Docker Hub app!")
 print("Version 1.0.0")
 ```
 
 **Dockerfile:**
+
 ```dockerfile
 FROM python:3.11-alpine
 WORKDIR /app
@@ -1973,6 +2078,7 @@ docker run username/hello-docker:latest
 ```
 
 **Поздравляю!** Теперь любой человек может скачать ваш образ:
+
 ```bash
 docker run username/hello-docker:latest
 ```
@@ -1982,10 +2088,12 @@ docker run username/hello-docker:latest
 ### Приватные репозитории
 
 **Docker Hub предоставляет:**
+
 - Бесплатно: 1 приватный репозиторий
 - Платно: неограниченное количество
 
 **Создать приватный репозиторий:**
+
 1. Docker Hub → Create Repository
 2. Выбрать "Private"
 3. Загружать так же через `docker push`
@@ -2007,6 +2115,7 @@ docker run username/hello-docker:latest
 ### Техника 1: Выбор правильного базового образа
 
 **Плохо:**
+
 ```dockerfile
 FROM ubuntu:22.04
 RUN apt-get update && apt-get install -y python3
@@ -2014,12 +2123,14 @@ RUN apt-get update && apt-get install -y python3
 ```
 
 **Хорошо:**
+
 ```dockerfile
 FROM python:3.11-slim
 # Размер: ~120MB
 ```
 
 **Отлично:**
+
 ```dockerfile
 FROM python:3.11-alpine
 # Размер: ~50MB
@@ -2030,6 +2141,7 @@ FROM python:3.11-alpine
 ### Техника 2: Объединение команд RUN
 
 **Плохо (создает много слоев):**
+
 ```dockerfile
 FROM ubuntu:22.04
 RUN apt-get update
@@ -2041,6 +2153,7 @@ RUN apt-get clean
 ```
 
 **Хорошо (один слой):**
+
 ```dockerfile
 FROM ubuntu:22.04
 RUN apt-get update && \
@@ -2058,18 +2171,21 @@ RUN apt-get update && \
 ### Техника 3: Использование --no-cache-dir
 
 **Плохо:**
+
 ```dockerfile
 RUN pip install flask
 # pip сохраняет кэш ~10-20MB
 ```
 
 **Хорошо:**
+
 ```dockerfile
 RUN pip install --no-cache-dir flask
 # Кэш не сохраняется
 ```
 
 Для apt:
+
 ```dockerfile
 RUN apt-get update && \
     apt-get install -y package && \
@@ -2084,6 +2200,7 @@ RUN apt-get update && \
 Создайте `.dockerignore` чтобы не копировать ненужное:
 
 **.dockerignore:**
+
 ```
 # Git
 .git
@@ -2128,6 +2245,7 @@ temp/
 ```
 
 **Зачем:**
+
 - Уменьшает размер контекста сборки
 - Ускоряет `COPY . .`
 - Не копирует секреты (.env файлы)
@@ -2137,6 +2255,7 @@ temp/
 ### Техника 5: Порядок инструкций (кэширование слоев)
 
 **Плохо:**
+
 ```dockerfile
 FROM python:3.11-slim
 WORKDIR /app
@@ -2148,6 +2267,7 @@ CMD ["python", "app.py"]
 **Проблема:** При изменении app.py, pip install выполнится заново!
 
 **Хорошо:**
+
 ```dockerfile
 FROM python:3.11-slim
 WORKDIR /app
@@ -2166,6 +2286,7 @@ CMD ["python", "app.py"]
 **Создайте неоптимизированный Dockerfile:**
 
 **Dockerfile.bad:**
+
 ```dockerfile
 FROM ubuntu:22.04
 
@@ -2187,6 +2308,7 @@ CMD ["python3", "app.py"]
 **Оптимизированный Dockerfile:**
 
 **Dockerfile.good:**
+
 ```dockerfile
 FROM python:3.11-slim
 
@@ -2209,6 +2331,7 @@ CMD ["python", "app.py"]
 ```
 
 **.dockerignore:**
+
 ```
 .git
 __pycache__
@@ -2218,6 +2341,7 @@ __pycache__
 ```
 
 **Сравнение:**
+
 ```bash
 docker build -t app:bad -f Dockerfile.bad .
 docker build -t app:good -f Dockerfile.good .
@@ -2240,6 +2364,7 @@ docker images | grep app:
 **Bind mount** - монтирование директории хоста в контейнер.
 
 **Зачем:**
+
 - Разработка без пересборки образа
 - Изменения кода сразу видны в контейнере
 - Сохранение данных на хосте
@@ -2260,11 +2385,13 @@ docker run --mount type=bind,source=/host/path,target=/container/path image
 ### Задание 8.1: Разработка Python приложения
 
 **app.py:**
+
 ```python
 print("Version 1")
 ```
 
 **Dockerfile:**
+
 ```dockerfile
 FROM python:3.11-slim
 WORKDIR /app
@@ -2272,6 +2399,7 @@ CMD ["python", "app.py"]
 ```
 
 **Собрать образ:**
+
 ```bash
 docker build -t dev-app .
 ```
@@ -2307,6 +2435,7 @@ docker run -v $(pwd):/app dev-app
 ### Задание 8.2: Flask с live reload
 
 **app.py:**
+
 ```python
 from flask import Flask
 
@@ -2321,11 +2450,13 @@ if __name__ == '__main__':
 ```
 
 **requirements.txt:**
+
 ```
 Flask==3.0.0
 ```
 
 **Dockerfile:**
+
 ```dockerfile
 FROM python:3.11-slim
 WORKDIR /app
@@ -2335,11 +2466,13 @@ CMD ["python", "app.py"]
 ```
 
 **Собрать:**
+
 ```bash
 docker build -t flask-dev .
 ```
 
 **Запустить с bind mount:**
+
 ```bash
 docker run -d \
   -p 5000:5000 \
@@ -2353,6 +2486,7 @@ curl http://localhost:5000
 ```
 
 **Изменить код:**
+
 ```bash
 # Поменять app.py
 sed -i 's/Version 1/Version 2/' app.py
@@ -2361,6 +2495,7 @@ sed -i 's/Version 1/Version 2/' app.py
 ```
 
 **Проверить:**
+
 ```bash
 curl http://localhost:5000
 # Вывод: Hello Docker - Version 2
@@ -2395,13 +2530,13 @@ docker run -v $(pwd):/app:ro myapp
 
 ### Различия: Bind mount vs Volume
 
-| Аспект | Bind Mount | Volume |
-|--------|-----------|--------|
-| Где хранится | Любая директория хоста | Управляется Docker |
-| Синтаксис | `-v /host/path:/container/path` | `-v volume_name:/container/path` |
-| Когда использовать | Разработка, конфиги | Production, данные БД |
-| Backup | Вручную | Через Docker |
-| Производительность | Зависит от хоста | Оптимизировано Docker |
+| Аспект             | Bind Mount                      | Volume                           |
+| ------------------ | ------------------------------- | -------------------------------- |
+| Где хранится       | Любая директория хоста          | Управляется Docker               |
+| Синтаксис          | `-v /host/path:/container/path` | `-v volume_name:/container/path` |
+| Когда использовать | Разработка, конфиги             | Production, данные БД            |
+| Backup             | Вручную                         | Через Docker                     |
+| Производительность | Зависит от хоста                | Оптимизировано Docker            |
 
 **Для разработки:** Используйте bind mounts  
 **Для production:** Используйте volumes
@@ -2415,6 +2550,7 @@ docker run -v $(pwd):/app:ro myapp
 `scratch` - пустой образ (0 байт!)
 
 **Когда использовать:**
+
 - Статические бинарники (Go, Rust)
 - Минимальный размер образа
 - Максимальная безопасность (нет shell, утилит)
@@ -2424,6 +2560,7 @@ docker run -v $(pwd):/app:ro myapp
 ### Задание 9.1: Go приложение
 
 **main.go:**
+
 ```go
 package main
 
@@ -2444,6 +2581,7 @@ func main() {
 ```
 
 **Dockerfile:**
+
 ```dockerfile
 # Этап 1: Сборка
 FROM golang:1.21-alpine AS builder
@@ -2465,6 +2603,7 @@ CMD ["/app"]
 ```
 
 **Сборка:**
+
 ```bash
 docker build -t go-scratch .
 
@@ -2474,6 +2613,7 @@ docker images go-scratch
 ```
 
 **Запуск:**
+
 ```bash
 docker run -p 8080:8080 go-scratch
 
@@ -2485,6 +2625,7 @@ curl http://localhost:8080
 ### Distroless образы (альтернатива scratch)
 
 **Что такое distroless?**
+
 - Минимальные образы от Google
 - Только runtime, без shell/package manager
 - Больше чем scratch, но проще в использовании
@@ -2516,53 +2657,39 @@ CMD ["python", "app.py"]
 
 ### Контейнеризация вашего проекта
 
-**Задачи:** 
+**Задачи:**
+
 1. Возьмите ваш проект (из другой лабораторной или личный) и создайте для него Docker образ, описав Dockerfile
 2. Выложите образ в Docker Hub
-3. Создайте репозиторий в gitlab.mai.ru в вашей персональной группе и выложите приложение и Dockerfile c документацией по сборке и запуску
 
 **Требования:**
 
-#### 1. Dockerfile (20 баллов)
+#### 1. Dockerfile (25 баллов)
 
 - ✅ Использовать подходящий базовый образ (slim/alpine)
 - ✅ Правильно установить зависимости
-- ✅ Оптимизировать размер образа (< 500MB)
+- ✅ Оптимизировать размер образа
 - ✅ Использовать правильные CMD/ENTRYPOINT в JSON формате
 - ✅ Правильный порядок инструкций (кэширование)
 
 #### 2. .dockerignore (5 баллов)
 
 - ✅ Исключить ненужные файлы
-- ✅ Исключить .git, node_modules, __pycache__
+- ✅ Исключить .git, node_modules, `__pycache__`
 - ✅ Исключить файлы разработки
 
-#### 3. Docker Hub (20 баллов)
-
-- ✅ Образ загружен на Docker Hub
-- ✅ Минимум 2 тега (latest + версия)
-- ✅ Публичный доступ
-- ✅ README на Docker Hub с инструкциями по запуску
-
-#### 4. Работающее приложение (25 баллов)
+#### 3. Работающее приложение (20 баллов)
 
 - ✅ Приложение запускается в контейнере
 - ✅ Все зависимости установлены
 - ✅ Порты правильно пробрасываются
 - ✅ Функциональность работает корректно
 
-#### 6. Bind mount для разработки (10 баллов)
+#### 4. Bind mount для разработки (10 баллов)
 
 - ✅ Можно запустить с bind mount
 - ✅ Изменения кода применяются без пересборки
-- ✅ Команды запуска с bind mount в README на Docker Hub
-
-#### 7. Дополнительно (опционально, +10 баллов)
-
-- Distroless или scratch образ
-- Автоматическая сборка (GitHub Actions)
-- Health check в Dockerfile
-- Multi-architecture образ (amd64, arm64)
+- ✅ Команды запуска с bind mount в APP_README.md
 
 ---
 
@@ -2589,17 +2716,13 @@ CMD ["python", "app.py"]
 
 ### Критерии оценки
 
-| Критерий | Баллы |
-|----------|-------|
-| Dockerfile корректный и оптимизированный | 20 |
-| .dockerignore создан правильно | 5 |
-| Образ на Docker Hub с тегами и README | 20 |
-| Приложение работает в контейнере | 25 |
-| Bind mount для разработки | 10 |
-| Размер образа < 500MB | 10 |
-| **ИТОГО** | **90** |
-| Дополнительно: distroless/scratch/CI | +10 |
-| **МАКСИМУМ** | **100** |
+| Критерий                                 | Баллы  |
+| ---------------------------------------- | ------ |
+| Dockerfile корректный и оптимизированный | 25     |
+| .dockerignore создан правильно           | 5      |
+| Приложение работает в контейнере         | 20     |
+| Bind mount для разработки                | 10     |
+| **ИТОГО**                                | **60** |
 
 ---
 
@@ -2699,26 +2822,31 @@ docker volume prune              # Очистить volumes
 ### Полезные ссылки
 
 #### Официальная документация
+
 - [Docker Documentation](https://docs.docker.com/)
 - [Dockerfile Reference](https://docs.docker.com/engine/reference/builder/)
 - [Docker CLI Reference](https://docs.docker.com/engine/reference/commandline/cli/)
 - [Best Practices](https://docs.docker.com/develop/dev-best-practices/)
 
 #### Docker Hub
+
 - [Docker Hub](https://hub.docker.com/)
 - [Official Images](https://hub.docker.com/search?q=&type=image&image_filter=official)
 
 #### Обучающие материалы
+
 - [Docker для начинающих](https://github.com/allenov/Lessons/tree/main/2-lesson-docker)
 - [Play with Docker](https://labs.play-with-docker.com/) - Онлайн песочница
 - [Docker Curriculum](https://docker-curriculum.com/)
 
 #### Инструменты
+
 - [Dive](https://github.com/wagoodman/dive) - Анализ слоев образа
 - [Hadolint](https://github.com/hadolint/hadolint) - Линтер для Dockerfile
 - [Docker Slim](https://github.com/docker-slim/docker-slim) - Минимизация образов
 
 #### Видео
+
 - [Docker Tutorial for Beginners](https://www.youtube.com/watch?v=fqMOX6JJhGo)
 - [Docker Mastery](https://www.udemy.com/course/docker-mastery/)
 
@@ -2733,6 +2861,7 @@ docker volume prune              # Очистить volumes
 ### Дополнительные примеры
 
 В папке `examples/` подробные примеры:
+
 - `basic-commands/` - Все команды Docker с примерами
 - `dockerfile/` - Примеры Dockerfile для разных языков
 - `volumes/` - Работа с данными и volumes
@@ -2746,12 +2875,14 @@ docker volume prune              # Очистить volumes
 После успешного выполнения этой лабораторной работы вы будете готовы к:
 
 **Лабораторная работа №3: Docker Compose и продвинутые возможности**
+
 - Docker Compose для многоконтейнерных приложений
 - Multi-stage builds для оптимизации
 - Docker Buildx
 - Docker Bake
 
 **Дальнейшее изучение:**
+
 - Kubernetes
 - CI/CD с Docker
 - Docker Swarm
