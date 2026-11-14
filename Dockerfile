@@ -1,12 +1,18 @@
 FROM python:3.12-slim
 
+ENV PYTHONUNBUFFERED=1
+
 WORKDIR /app
-COPY requirements.txt /app
-RUN pip install -r requirements.txt --no-cache-dir
 
-COPY src/ .
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-EXPOSE 8501
+RUN useradd -m appuser \
+    && mkdir -p /home/appuser/.cache/huggingface \
+    && chown -R appuser:appuser /home/appuser/.cache
 
-ENTRYPOINT ["streamlit", "run", "main.py"]
-CMD ["--server.port", "8501"]
+COPY --chown=appuser:appuser . .
+
+USER appuser
+
+CMD ["python", "main.py"]
