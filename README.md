@@ -1,4 +1,4 @@
-# Отчёт по лабораторной работе №2: Docker — контейнеризация приложений
+# Отчёт по лабораторной работе №1: Docker — контейнеризация приложений
 
 **Образ на Docker Hub:** https://hub.docker.com/repository/docker/timmimrog/ai-remote-bot/
 
@@ -27,20 +27,17 @@
 | Команда | Что делает | Где использовали в проекте |
 | --- | --- | --- |
 | `docker images` | показывает образы и их размер | проверили образы `ai-remote-bot` и `ai_remote-bot` (около 1,3 ГБ до `.dockerignore`) |
-| `docker run -d --name ai-remote-bot --env-file .env --restart unless-stopped ai-remote-bot:latest` | запускает контейнер вручную | первый запуск бота: `--env-file` передаёт токены, `--restart` поднимает бота после сбоя |
-| `docker compose up -d --build` | собирает образ и запускает контейнер `my-bot` | основной способ запуска |
-| `docker compose ps` | показывает статус контейнера | проверка, что `my-bot` в состоянии Up |
-| `docker logs -f my-bot` (или `docker compose logs -f`) | логи в реальном времени | в логах видно «Бот запущен» |
-| `docker compose restart` | перезапускает контейнер | применить правки из `src/` без пересборки |
-| `docker compose down` | останавливает и удаляет контейнер | перед правкой compose-файла |
-| `docker rm -f ai-remote-bot` | удаляет контейнер, даже запущенный | убрать ручной контейнер, чтобы два бота не опрашивали Telegram одновременно |
-| `docker rmi ai_remote-bot:latest` | удаляет образ | убрать лишнюю копию образа |
-| `docker run --rm --env-file .env -v ${PWD}/src:/app/src:ro ai-remote-bot` | запуск с bind mount | разработка без пересборки |
+| `docker run -d --name my-bot --env-file .env --restart unless-stopped -v "$(pwd)/src:/app/src:ro" -v "$(pwd)/data:/app/data" -v hf_cache:/home/appuser/.cache/huggingface ai-remote-bot:1.0.0` | запускает контейнер с bind mount | основной способ запуска |
+| `docker ps` | показывает статус контейнера | проверка, что `my-bot` в состоянии Up |
+| `docker logs -f my-bot` | логи в реальном времени | в логах видно «Бот запущен» |
+| `docker restart my-bot` | перезапускает контейнер | применить правки из `src/` без пересборки |
+| `docker stop my-bot` / `docker rm my-bot` | останавливает и удаляет контейнер | перед перезапуском |
+| `docker rm -f my-bot` | удаляет контейнер, даже запущенный | убрать старый контейнер |
+| `docker rmi ai-remote-bot:1.0.0` | удаляет образ | убрать лишнюю копию образа |
 | `docker system df`, `docker builder prune -f`, `wsl --shutdown` | показывает занятое место, чистит кэш сборки, перезапускает WSL | при ошибке `read-only file system` в Docker Desktop |
-| `docker login`, `docker compose build`, `docker compose push` | вход, сборка с нужным именем, загрузка на Docker Hub | публикация образа |
+| `docker login`, `docker build`, `docker tag`, `docker push` | вход, сборка, тегирование, загрузка на Docker Hub | публикация образа |
 
-![img.png](img.png)
-![img_1.png](img_1.png)
+
 ### Часть 2. Создание Dockerfile
 
 | Инструкция | Что делает |
@@ -69,7 +66,7 @@ docker run my-first-app
 #### Задание 2.2
 
 ```
-docker build -t ai-remote-bot .
+docker build -t ai-remote-bot:1.0.0 .
 ```
 порт не нужен, тк бот обращается к серверам
 
@@ -84,7 +81,8 @@ docker run -d -p {порт}:{порт} flask-app
 ```
 FROM python:3.12-slim
 
-ENV PYTHONUNBUFFERED=1
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
 
 WORKDIR /app
 
@@ -113,16 +111,6 @@ CMD ["python", "main.py"]
 | Информация | `docker inspect <контейнер>` | показывает конфигурацию, код выхода, примонтированные тома |
 | Нагрузка | `docker stats` | показывает CPU и память в реальном времени |
 | Упавший контейнер | `docker run -it --entrypoint /bin/sh <образ>` | запускает образ с оболочкой вместо основной команды |
-
-#### Задание 3.1. Отладка проблемного приложения
-
-![img_2.png](img_2.png)
-Сборка дошла до шага RUN и упала:
-```bush
-/bin/sh: 1: --chown: not found
-```
-Докер видит это как запуск программы с именем --chown. Внутри RUN нужна обычная утилита chown
-
 
 ### Часть 4. Docker Hub
 
@@ -190,39 +178,44 @@ data/
 | Синтаксис | `-v /путь/на/хосте:/путь` | `-v имя:/путь` |
 | Когда использовать | разработка, конфиги | продакшен, данные |
 
-**docker-compose.yaml**
-```
-...
-    volumes:                      #volumes как раз служит для bind mount
-      - ./data:/app/data 
-      - ./src:/app/src:ro
-      - hf_cache:/home/appuser/.cache/huggingface
-...
+Запуск с bind mount через обычный `docker run`:
 
-volumes:
-  hf_cache:
+```bash
+docker run -d \
+  --name my-bot \
+  --env-file .env \
+  --restart unless-stopped \
+  -v "$(pwd)/src:/app/src:ro" \
+  -v "$(pwd)/data:/app/data" \
+  -v hf_cache:/home/appuser/.cache/huggingface \
+  ai-remote-bot:1.0.0
 ```
-hf_cache также сохраняется в volumes это сделанно для того чтобы не скачивать каждый раз подпрограммку, которая нужна в проекте. Это nemed volumes
-Тогда как   ```- ./data:/app/data - ./src:/app/src:ro``` это bind moubt
+Эта команда позволяет запустить с подстановкой переменных окружения. Это нобходимо, тк env е смонтировоан в образ
 
-![img_5.png](img_5.png)
+![img_15.png](img_15.png)
+Мы можемем меня файлы, которые переданы в bind mount, без нужды пересобирать образ
 ```python
- print(f"Agent ID: {agent.id}, version: {agent.version}", "Some change, no rebuild need")
-    #Изменили код в src/conn
-    environment = await client.beta.environments.create(
-        name="quickstart-env",
-        config={
-            "type": "cloud",
-            "networking": {"type": "limited", "allow_package_managers": True},
-        },
+async def setup():
+    print("Some change, no rebuild need") # добавили строчку кода
+    print("Setting up your agent")
+    agent = await client.beta.agents.create(
+        name="Coding Assistant",
+        model="claude-opus-5-5",
+        system=f"You are a helpful coding assistant. Write clean, well-documented code.\n"+"\n".join(sys_promts),
+        tools=[
+            {"type": "agent_toolset_20260401"},
+        ],
     )
+    print(f"Agent ID: {agent.id}, version: {agent.version}")
 ```
-![img_6.png](img_6.png)
-сделали новый compose, буквально за секунды, без пересборки образа целиком
-![img_7.png](img_7.png)
 
-![img_8.png](img_8.png)
-Изменения применились, вот он bind mount
+![img_16.png](img_16.png)
+- `$(pwd)/src:/app/src:ro` и `$(pwd)/data:/app/data` — bind mount (код и данные с хоста)
+- `hf_cache:/home/appuser/.cache/huggingface` — named volume (кэш моделей, чтобы не скачивать заново)
+
+```python
+```
+
 
 ### 1. Описание проекта
 
@@ -245,7 +238,6 @@ ai_remote/
 ├── requirements.txt
 ├── Dockerfile
 ├── .dockerignore
-├── docker-compose.yaml
 └── .env            (в образ и в репозиторий не попадает)
 ```
 
@@ -255,7 +247,8 @@ ai_remote/
 ```
 FROM python:3.12-slim
 
-ENV PYTHONUNBUFFERED=1
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
 
 WORKDIR /app
 
@@ -271,6 +264,7 @@ COPY --chown=appuser:appuser . .
 USER appuser
 
 CMD ["python", "main.py"]
+
 ```
 
 | Инструкция | Зачем она здесь |
@@ -290,6 +284,7 @@ CMD ["python", "main.py"]
 **Содержимое:** 
 ```
 .git
+.gitignore
 .env
 venv/
 .venv/
@@ -300,7 +295,19 @@ data/
 *.log
 .idea/
 .vscode/
+tests/
+test_*.py
+.pytest_cache/
+*.md
+*.png
+debug.txt
+pulling
+transferring
+uv.lock
+pyproject.toml
 ```
+В сборочную версию добавил отсев всякого мусора, который возник при написание лабы и работе с docker.
+Изначально этого не было, не потом
 
 | Запись | Зачем |
 | --- | --- |
@@ -311,113 +318,76 @@ data/
 | `data/` | данные подключаются томом, а не вшиваются в образ |
 | `*.log`, `.idea/`, `.vscode/` | файлы разработки |
 
-### 4. docker-compose.yaml
-**Содержимое:** 
-```
-services:
-  bot:
-    build: .
-    image: timmimrog/ai-remote-bot:1.0.0
-    container_name: my-bot
-    env_file: .env
-    restart: unless-stopped
-    volumes:
-      - ./data:/app/data
-      - ./src:/app/src:ro
-      - hf_cache:/home/appuser/.cache/huggingface
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+### 4. Запуск и проверка работы
+```bash
+docker build -t ai-remote-bot:1.0.0 
 
-volumes:
-  hf_cache:
-```
+docker run -d \
+  --name my-bot \
+  --env-file .env \
+  --restart unless-stopped \
+  -v "$(pwd)/src:/app/src:ro" \
+  -v "$(pwd)/data:/app/data" \
+  -v hf_cache:/home/appuser/.cache/huggingface \
+  ai-remote-bot:1.0.0
 
-| Блок                | Что делает |
-|---------------------| --- |
-| `build: .`          | собирает образ из Dockerfile в текущей папке |
-| `image: timmimrog/ai-remote-bot:1.0.0` | задаёт имя образа для публикации |
-| `container_name`    | имя контейнера |
-| `env_file: .env`    | передаёт переменные окружения (токены) при запуске, в образе их нет |
-| `restart: unless-stopped` | перезапускает бота после сбоя и перезагрузки Docker |
-| `./data:/app/data`  | bind mount: данные бота хранятся на хосте |
-| `./src:/app/src:ro` | bind mount для разработки: код берётся с хоста, только чтение |
-| `hf_cache` (volume) | именованный том для кэша моделей, управляется Docker |
-| `logging`           | ограничивает размер логов (3 файла по 10 МБ) |
-
-**Чем сборка отличается от монтирования:**
-
-|  | Dockerfile (build) | compose (mount) |
-| --- | --- | --- |
-| Когда выполняется | при `docker build` | при `docker compose up` |
-| Где хранится | внутри образа | на диске хоста |
-| Уходит на Docker Hub | да | нет |
-| Изменение кода | нужна пересборка | достаточно перезапуска |
-
-### 5. Запуск и проверка работы
-
-```
-docker compose up -d --build
-docker compose ps
-docker compose logs -f
+docker ps
+docker logs -f my-bot
 ```
 
 | Проверка | Как проверял | Результат         |
 | --- | --- |-------------------|
-| Контейнер запущен (статус Up) | `docker compose ps` | ![img_11.png](img_11.png) |
-| Бот стартовал без ошибок | `docker compose logs -f` | ![img_12.png](img_12.png) |
+| Контейнер запущен (статус Up) | `docker ps` | ![img_17.png](img_17.png) |
+| Бот стартовал без ошибок | `docker logs -f my-bot` | ![img_19.png](img_19.png) |
 
 
 
-### 6. Bind mount для разработки
+### 5. Bind mount для разработки
 
-Через compose:
-
-```
-docker compose up -d
-docker compose restart
-docker compose logs -f
+```bash
+# после правок в src/
+docker restart my-bot или rm -> run
+docker logs -f my-bot
 ```
 
 *`main.py` лежит вне смонтированной папки, поэтому его правки требуют пересборки.* 
 Возможно спорное решение, но main.py это запускающая программа, которая крайне редко при этом требует переработки
 
-### 7. Публикация на Docker Hub
+### 6. Публикация на Docker Hub
+Перед сборкой настраиваем buildx. Чтобы образ в последсвие запускаалсся везде
+![img_13.png](img_13.png)
 
-```
+
+
+```bash
 docker login
-docker compose build
-docker compose push
-docker pull timmimrog/ai-remote-bot:1.0.0
+docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  -t timmimrog/ai-remote-bot:1.0.0 \
+  --push .
 ```
+![img_14.png](img_14.png)
 
-Ссылка на епозиторий в начале отчёта
+Ссылка на репозиторий в начале отчёта.
+У меня всё загружается корректнно. Скачивал в другой проект, для чистоты эксперемента.
+![img_20.png](img_20.png)
 
 ## Выводы
 
 **Что изучено:**
-    Docker - контейнеры, сборка и монтирование образа, compose
+    Docker - контейнеры, сборка и монтирование образа
 
 **Что получилось:**
     образ, сборка, запуск, публикация
 
 **Какие трудности возникли и как они решены:**
-    Трудности возникли ссохранением дополнительных программ в volume, программки котоыре приложение скачивает дляс себя из дополнительных источников.
-    
-Добавил named volume hf_cache, чтобы модели не скачивались заново после пересоздания контейнера. Данные volume в образ и на Docker Hub не входят.
-    
-Возникла проблема с соединением. Контейнер запустился, всё чётко по логам, но ответа в телеграмме не было.
-```
-PS D:\ai_remote> docker compose exec bot python -c "import urllib.request; print(urllib.request.urlopen('https://api.telegram.org', timeout=10).status)"   
-200
-```
-Запустил проверку -- плохое соеденение. Поменял впн, всё заработало
-
-**Когда bind mount, когда volume:**
-bind mount (./src, ./data) -- разработка и файлы на хосте; named volume (hf_cache) -- данные, которые должны пережить пересоздание контейнера, но не нужны в образе на Hub.
+  Трудности возникли с buildx. Штука ёмкая, как оказлось у меня место на дсиуке закончилось во время сборки, это пустяк,
+но это честтная трудность, которая мне нервы потрепала. А потом скаченный образ не хотел запускаться, из-за ошибок с библеотеками.
+По какой-то причине стандартное скачивание из requirments содержало что-то сломанное, и это проблема не решалась ничем. Нейронки надоумиле меня вписать в докерфайл принудительную устанвоку этих библеотек.
+Однако в последсвие, я переделовал сборку, и пробллема пропала. А потом понял, что это всё вызывалось из-за забитого диска.
+Место заканчивалось, диск уходил в чтение, и образ запускался.
+Проще говоря проблемы возникали только там, где я их себе создавал
 
 **Итог:**
 Докер-контейнеры это офигенная технология, которая позволяет всё быстро и удобно запаковать в образ. Теперь этот образ можно просто развернуть на сервере.
-Не совсем прсото конечно, т.к. там нужно будет ещё подключить ключи из окружения, но это уже мелочи.
+Не совсем просто конечно, т.к. там нужно будет ещё подключить ключи из окружения, но это уже мелочи.

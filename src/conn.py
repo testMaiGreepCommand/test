@@ -23,6 +23,8 @@ sys_promts = ['''Возвращай ответ с HTML-разметкой,
 
 
 async def setup():
+    print("Some change, no rebuild need")
+    print("Setting up your agent")
     agent = await client.beta.agents.create(
         name="Coding Assistant",
         model="claude-opus-5-5",
@@ -31,7 +33,7 @@ async def setup():
             {"type": "agent_toolset_20260401"},
         ],
     )
-    print(f"Agent ID: {agent.id}, version: {agent.version}", "Some change, no rebuild need")
+    print(f"Agent ID: {agent.id}, version: {agent.version}")
 
     environment = await client.beta.environments.create(
         name="quickstart-env",

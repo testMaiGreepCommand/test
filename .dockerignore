@@ -1,4 +1,5 @@
 .git
+.gitignore
 .env
 venv/
 .venv/
@@ -9,3 +10,13 @@ data/
 *.log
 .idea/
 .vscode/
+tests/
+test_*.py
+.pytest_cache/
+*.md
+*.png
+debug.txt
+pulling
+transferring
+uv.lock
+pyproject.toml
