@@ -1,10 +1,20 @@
 [project]
-name = "lab2"
+name = "streamstats"
 version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
-requires-python = "==3.12.*"
-dependencies = [
-    "jupyter>=1.1.1",
-    "streamlit>=1.59.1",
+description = "Streaming log analyzer for CSV and JSONL files"
+requires-python = ">=3.11"
+dependencies = []
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "ruff",
 ]

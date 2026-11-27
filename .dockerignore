@@ -1,6 +1,11 @@
-__pycache__/
-
-.venv/
-venv/
-
-.DS_Store
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.coverage
+*.egg-info
+*.csv
+*.jsonl

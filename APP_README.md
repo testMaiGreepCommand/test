@@ -31,6 +31,12 @@ docker run --rm malachit1/streamstats:1.0 --help
 docker run --rm --mount "type=bind,source=$(pwd),target=/data" streamstats:1.0 analyze /data/good.csv --format csv --output /data/report.json
 ```
 
+или сокращённая версия:
+
+```bash
+docker run --rm -v "$PWD:/data" streamstats:1.0 analyze /data/good.csv --format csv --output /data/report.json
+```
+
 Для образа с Docker Hub замените `streamstats:1.0` на `malachit1/streamstats:1.0`. Отчёт `report.json` появится рядом с `good.csv`; существующий отчёт будет перезаписан.
 
-Пример `good.csv` и пояснения приведены в пункте 5.1 отчёта `docker-learning/README.md`.
+

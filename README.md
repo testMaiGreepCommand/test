@@ -6,16 +6,14 @@
 
 В работе использован проект [StreamStats](https://github.com/malachitsus/StreamStats) — консольный потоковый анализатор логов в форматах CSV и JSONL. Он проверяет записи, подсчитывает события по уровням и источникам и сохраняет JSON-отчёт.
 
-Все команды для воспроизведения работы рассчитаны на Linux, Bash и установленный Docker Desktop. Исходники приложения находятся в отдельном репозитории StreamStats; этот репозиторий содержит отчёт о лабораторной.
-
-В примерах проект находится в `~/StreamStats`, а входные данные и отчёты — в `~/StreamStats/data`. Если репозиторий ещё не скачан, выполняется команда `git clone https://github.com/malachitsus/StreamStats.git ~/StreamStats`. Если проект находится в другом месте, в команде `cd` указывается соответствующий путь.
+Перед выполнением команд переходим в папку проекта: `cd /mnt/c/Users/Malachit/Desktop/docker-learning`. Далее используем относительные пути от этой папки; повторно скачивать StreamStats не нужно.
 
 ## 1. Подготовка проекта
 
 Для контейнеризации использован существующий проект со следующей структурой:
 
 ```text
-StreamStats/
+docker-learning/
 ├── Dockerfile
 ├── .dockerignore
 ├── pyproject.toml
@@ -33,15 +31,9 @@ StreamStats/
 
 В `pyproject.toml` описана установка пакета из каталога `src`. Приложение требует Python 3.11 или новее и не имеет сторонних зависимостей, таких как библиотеки. Для контейнера выбран Python 3.12.
 
-Обычный запуск вне Docker после установки пакета (`python3 -m pip install .`) из корня проекта имеет вид:
-
-```bash
-python3 -m streamstats analyze data/good.csv --format csv --output data/report.json
-```
-
 ## 2. Создание Dockerfile
 
-В корне StreamStats создан следующий Dockerfile:
+В корне проекта находится следующий Dockerfile:
 
 ```dockerfile
 FROM python:3.12-slim
@@ -55,8 +47,7 @@ RUN pip install --no-cache-dir .
 
 ENTRYPOINT ["python", "-m", "streamstats"]
 ```
-
-Образ основан на Python 3.12. `WORKDIR /app` создаёт рабочую папку внутри образа; в неё копируются описание пакета и исходники. Затем `pip install .` устанавливает приложение, а `ENTRYPOINT` задаёт команду запуска `python -m streamstats`.
+Берём облегчённую slim версию Python, создаем рабочую папку /app, копируем папку с ядром программы и паспорт, и затем устанавливаем пакет через pip install .
 
 Dockerfile выполняется при сборке образа. После сборки основные пути выглядят так (системные и служебные файлы опущены):
 
@@ -91,7 +82,7 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# Копируется список зависимостей
+# Сначала копируется список зависимостей
 COPY requirements.txt ./
 
 # Устанавливаются сторонние библиотеки по списку из requirements.txt
@@ -142,24 +133,19 @@ __pycache__
 .pytest_cache
 .ruff_cache
 .coverage
-htmlcov
-tests
-node_modules
-build
-dist
 *.egg-info
 *.csv
 *.jsonl
 ```
 
-Из контекста сборки исключены история Git, локальные виртуальные окружения, кэш, тесты, артефакты сборки и входные данные. CSV и JSONL передаются отдельно при запуске: для анализа нового файла пересобирать образ не нужно.
+Из контекста сборки исключены история Git, локальные виртуальные окружения, кэш, egg. CSV и JSONL передаются отдельно при запуске: для анализа нового файла пересобирать образ не нужно.
 
 ## 4. Сборка образа
 
 Из каталога StreamStats выполнена сборка:
 
 ```bash
-cd "$HOME/StreamStats"
+cd /mnt/c/Users/Malachit/Desktop/docker-learning
 docker build -t streamstats:1.0 .
 ```
 
@@ -172,135 +158,34 @@ docker images streamstats
 docker run --rm streamstats:1.0 --help
 ```
 
-## 5. Пример работы
+## 5. Пример работы без подключения папок
 
-### 5.1. Обработка корректного файла good.csv
+Используем файлы data/good.csv и data/bad.csv из проекта. Здесь передаём содержимое файлов через входной поток. Подключение папок разбираем в пункте 6.
 
-Для проверки использован файл `good.csv`. Создать каталог данных и файл в Linux можно так:
+### 5.1. Обработка корректного файла
 
-```bash
-mkdir -p "$HOME/StreamStats/data"
-cat > "$HOME/StreamStats/data/good.csv" <<'CSV'
-timestamp,level,source,message
-2026-11-01T10:00:00,INFO,app,Программа запущена
-2026-11-01T10:01:00,ERROR,database,Ошибка подключения
-2026-11-01T10:02:00,WARNING,app,Мало памяти
-2026-11-01T10:03:00,CRITICAL,database,База данных недоступна
-2026-11-01T10:04:00,DEBUG,auth,Проверка токена
-2026-11-01T10:05:00,ERROR,auth,Неверный пароль
-2026-11-01T10:06:00,INFO,app,Работа завершена
-CSV
-```
-
-Входной файл находится на Linux-хосте, а приложение работает внутри контейнера. Для доступа к данным используется bind mount: каталог `~/StreamStats/data` подключается в контейнер как `/data`.
-
-Следующая команда воспроизводит проверку:
+Из папки проекта выполняем:
 
 ```bash
-docker run --rm --mount "type=bind,source=$HOME/StreamStats/data,target=/data" streamstats:1.0 analyze /data/good.csv --format csv --output /data/report.json
+docker run --rm -i streamstats:1.0 analyze /dev/stdin --format csv --output /dev/stdout < data/good.csv > data/report.json
+cat data/report.json
 ```
 
-- `--rm` удаляет контейнер после завершения программы.
-- `--mount` подключает каталог компьютера в файловую систему контейнера.
-- `/data/good.csv` — путь к входному файлу внутри контейнера.
-- `/data/report.json` — путь к результату в том же подключённом каталоге.
+Через < передаём файл программе, через > сохраняем ответ в data/report.json. Флаг -i разрешает читать входные данные, --rm удаляет контейнер после завершения. /dev/stdin означает входной поток, /dev/stdout - выходной.
 
-Результат сохраняется в `~/StreamStats/data/report.json` и остаётся доступным после удаления контейнера. Если записать отчёт только во внутреннюю файловую систему контейнера, он будет потерян при удалении контейнера.
-
-**Результат обработки:**
-
-После обработки `good.csv` получен файл `report.json`:
-
-```json
-{
-  "total": 7,
-  "by_level": {
-    "INFO": 2,
-    "ERROR": 2,
-    "WARNING": 1,
-    "CRITICAL": 1,
-    "DEBUG": 1
-  },
-  "by_source": {
-    "app": 3,
-    "database": 2,
-    "auth": 2
-  },
-  "top_errors": [
-    {"source": "database", "count": 2},
-    {"source": "auth", "count": 1}
-  ],
-  "first_timestamp": "2026-11-01T10:00:00",
-  "last_timestamp": "2026-11-01T10:06:00",
-  "skipped": 0
-}
-```
-
-Обработаны все семь записей, невалидных строк нет. Распределение по уровням и источникам соответствует входным данным. В `top_errors` учитываются уровни `ERROR` и `CRITICAL`, поэтому у `database` две ошибки, а у `auth` одна.
-
-Содержимое отчёта можно посмотреть в Bash:
+### 5.2. Обработка невалидного файла
 
 ```bash
-cat "$HOME/StreamStats/data/report.json"
+docker run --rm -i streamstats:1.0 analyze /dev/stdin --format csv --output /tmp/report.json < data/bad.csv
 ```
 
-### 5.2. Обработка невалидного файла bad.csv
-
-Проверка выполнена в Bash под WSL с опубликованным образом `malachit1/streamstats:1.0`. Файл `bad.csv` находится на рабочем столе, доступном в WSL по пути `/mnt/c/Users/Malachit/Desktop`.
-
-Создать файл с невалидными записями можно следующей командой Bash:
-
-```bash
-cat > /mnt/c/Users/Malachit/Desktop/bad.csv <<'CSV'
-timestamp,level,source,message
-2024-01-15T10:00:00,ERROR,db,timeout
-2024-01-15T10:00:01,SUPER_ERROR,db,timeout
-2024-01-15T10:00:02,INFO,auth,login
-
-2024-01-15T10:00:04,ERROR,db,disk full
-2024-01-15T10:00:05,error,db,lowercase level
-2024-01-15T10:00:06,WARNING,cache,cache miss
-2024-01-15T10:00:07,ERROR,,empty source
-2024-01-15T10:00:08,CRITICAL,db,disk full
-2024-01-15T10:00:09,  INFO  ,web,spaces around level
-2024-01-15T10:00:10,ERROR,api,500
-2024-01-15T10:00:11,ERROR,db,timeout
-2024-01-15T10:00:12,POTUZHNOST,db,timeout
-2024-01-15T10:00:13,INFO,auth,login
-
-2024-01-15T10:00:15,ERROR,api,500
-2024-01-15T10:00:16,ERROR,db,timeout
-2024-01-15T10:00:17,DEBUG,test,debug message
-2024-01-15T10:00:18,ERROR,db,disk full
-2024-01-15T10:00:19,12345,db,timeout
-2024-01-15T10:00:20,INFO,web,page load
-2024-01-15T10:00:21,WARNING,cache,miss
-2024-01-15T10:00:22,ERROR,api,500
-2024-01-15T10:00:23,CRITICAL,db,disk full
-2024-01-15T10:00:24,ERROR,db,timeout
-2024-01-15T10:00:25,INVALID_LEVEL,db,timeout
-2024-01-15T10:00:26,INFO,auth,login
-2024-01-15T10:00:27,ERROR,api,500
-2024-01-15T10:00:28,ERROR,db,disk full
-CSV
-```
-
-Из терминала выполнена команда:
-
-```bash
-docker run --rm \
-  --mount "type=bind,source=/mnt/c/Users/Malachit/Desktop,target=/data" \
-  malachit1/streamstats:1.0 \
-  analyze /data/bad.csv --format csv --output /data/bad-report.json
-```
-
-Фактический вывод программы:
+Ожидаем сообщение:
 
 ```text
-/data/bad.csv, line 3: invalid level: 'SUPER_ERROR'
+/app/bad.csv, line 3: invalid level: 'SUPER_ERROR'
 ```
 
-Приложение обнаружило недопустимый уровень логирования `SUPER_ERROR` в строке 3 и остановило обработку. Флаг `--skip-invalid` не задан, поэтому используется строгий режим: ошибка выводится с указанием файла, строки и некорректного значения. Проверка подтверждает работу валидации внутри контейнера на файле, подключённом через bind mount.
+Без --skip-invalid останавливаемся на первой неверной записи. Отчёт при этой ошибке не создаётся.
 
 ## 6. Bind mount для разработки
 
@@ -311,15 +196,11 @@ Bind mount подключает папку компьютера к контей�
 В Ubuntu WSL (Bash) выполняется переход в папку проекта и запускается справка:
 
 ```bash
-cd "$HOME/StreamStats"
+cd /mnt/c/Users/Malachit/Desktop/docker-learning
 docker run --rm --mount "type=bind,source=$(pwd)/src,target=/app/src,readonly" -e PYTHONPATH=/app/src streamstats:1.0 --help
 ```
 
-`cd` открывает папку проекта; `$HOME` — домашняя папка Ubuntu. Для проекта на рабочем столе Windows первая строка заменяется на:
-
-```bash
-cd /mnt/c/Users/Malachit/Desktop/StreamStats
-```
+`cd` открывает папку проекта. Если она расположена в другом месте, указываем свой путь.
 
 Команда `docker run` запускает контейнер из `streamstats:1.0`. Через `--mount` папка `src` текущего проекта (`$(pwd)/src`) подключается в `/app/src` только для чтения (`readonly`). Переменная окружения `PYTHONPATH`, переданная через `-e`, указывает Python искать пакет в подключённой папке. `--help` выводит справку, а `--rm` удаляет контейнер после завершения.
 
@@ -370,6 +251,17 @@ docker run --rm streamstats:1.0 --help
 
 Bind mount не перезапускает приложение автоматически: изменения применяются при следующем запуске команды. Чтобы включить их в сам образ или изменить зависимости, образ нужно пересобрать.
 
+### 6.4. Короткий вариант запуска
+
+Вместо длинного --mount можно использовать -v. Переходим в папку с good.csv и запускаем скачанный образ:
+
+```bash
+cd /mnt/c/Users/Malachit/Desktop/docker-learning/data
+docker run --rm -v "$PWD:/data" malachit1/streamstats:1.0 analyze /data/good.csv --format csv --output /data/report.json
+```
+
+Через `-v "$PWD:/data"` подключаем текущую папку компьютера как /data внутри контейнера. Отчёт report.json появится рядом с good.csv, а существующий отчёт будет перезаписан. Для локально собранного образа заменяем malachit1/streamstats:1.0 на streamstats:1.0.
+
 ## 7. Публикация в Docker Hub
 
 После локальной сборки и проверки приложения образ опубликован в Docker Hub с помощью docker push. Для публикации используются авторизация, присвоение образу имени в пространстве пользователя и отправка в реестр.
@@ -389,7 +281,7 @@ docker pull malachit1/streamstats:1.0
 docker run --rm malachit1/streamstats:1.0 --help
 ```
 
-В проекте StreamStats создан `APP_README.md` с короткими инструкциями сборки образа, загрузки с Docker Hub и анализа файла. Разработка с bind mount описана в разделе 6 этого отчёта.
+В этой папке находится `APP_README.md` с короткими инструкциями сборки образа, загрузки с Docker Hub и анализа файла. Разработка с bind mount описана в разделе 6 этого отчёта.
 
 ## Результаты работы
 
